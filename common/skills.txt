@@ -1,0 +1,6 @@
+# Third-party skills installed with `npx skills` (skills.sh) for Claude Code and pi.
+# Format: <source> <skill> [<skill> ...]
+mattpocock/skills domain-modeling grill-me grill-with-docs grilling
+zarazhangrui/frontend-slides frontend-slides
+anthropics/skills frontend-design skill-creator
+GoogleChrome/modern-web-guidance modern-web-guidance

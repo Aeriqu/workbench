@@ -1,0 +1,45 @@
+{
+  "lastChangelogVersion": "1.5.2",
+  "theme": "dark",
+  "packages": [
+    "npm:pi-subagents",
+    "npm:better-custom",
+    "npm:pi-web-access",
+    "npm:pi-effort",
+    "npm:@juicesharp/rpiv-ask-user-question",
+    "npm:@ff-labs/pi-fff",
+    "npm:pi-sandbox",
+    "npm:pi-hermes-memory",
+    "git:github.com/DietrichGebert/ponytail",
+    "npm:pi-agent-browser-native",
+    "npm:@narumitw/pi-btw"
+  ],
+  "defaultProvider": "google",
+  "defaultModel": "gemini-4-neon",
+  "defaultThinkingLevel": "high",
+  "hideThinkingBlock": true,
+  "commandValidator": {
+    "enabled": true,
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "reasoningEffort": "low",
+    "timeoutMs": 15000,
+    "validateUserCommands": true
+  },
+  "extensions": [
+    "-builtin:mcp"
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.89.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-effort\",\"scope\":\"user\"}": "0.1.1",
+    "{\"source\":\"npm:pi-agent-browser-native\",\"scope\":\"user\"}": "0.9.34",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.63.8"
+  },
+  "pi-effort": {
+    "modelEffort": {
+      "google/gemini-4-carbon": "medium",
+      "google/gemini-4-neon": "high"
+    }
+  }
+}

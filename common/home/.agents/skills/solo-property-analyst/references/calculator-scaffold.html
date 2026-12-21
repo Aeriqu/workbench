@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FILL_TITLE — Strategic Asset Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #10b981;
+  --accent-soft: #ecfdf5;
+  --accent-dark: #064e3b;
+  --neg: #f43f5e;
+  --neg-soft: #fff1f2;
+  --card-bg: #f8fafc;
+  --header-bg: #0f172a;
+  --header-fg: #f8fafc;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+  font-family: var(--font-sans); 
+  background: var(--bg); 
+  color: var(--fg); 
+  line-height: 1.6; 
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Toggle bar ─────────────────────────────────────── */
+.toggle-bar {
+  position: sticky; top: 0; z-index: 1000;
+  background: var(--header-bg); padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+  width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.toggle-bar .address { 
+  font-size: 14px; 
+  color: #94a3b8; 
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50%;
+}
+.tab-group { 
+  display: flex; 
+  height: 100%;
+}
+.tab {
+  font-size: 14px; font-weight: 600; padding: 0 20px;
+  background: transparent; border: none; color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tab:hover { color: #f8fafc; }
+.tab.active { color: #fff; }
+.tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+/* ── Views ──────────────────────────────────────────── */
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.container {
+  max-width: 1000px; margin: 0 auto; padding: 48px 24px;
+}
+
+/* ── Analysis view styles ───────────────────────────── */
+#view-analysis {
+  font-size: 16px;
+  color: #334155;
+}
+#view-analysis h1 { font-size: 32px; font-weight: 800; color: var(--fg); margin-bottom: 24px; letter-spacing: -0.02em; }
+#view-analysis h2 { font-size: 24px; font-weight: 700; color: var(--fg); margin: 40px 0 20px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+#view-analysis h3 { font-size: 18px; font-weight: 700; color: var(--fg); margin: 24px 0 12px; }
+#view-analysis p { margin-bottom: 16px; }
+#view-analysis ul, #view-analysis ol { margin-bottom: 16px; padding-left: 20px; }
+#view-analysis li { margin-bottom: 8px; }
+#view-analysis blockquote { 
+  border-left: 4px solid var(--accent); 
+  background: var(--accent-soft); 
+  padding: 16px 24px; 
+  margin: 24px 0; 
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+}
+#view-analysis table { 
+  width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 15px; 
+}
+#view-analysis th { 
+  text-align: left; background: var(--card-bg); color: var(--muted); 
+  text-transform: uppercase; font-size: 12px; font-weight: 700; 
+  padding: 12px 16px; border-bottom: 2px solid var(--border);
+}
+#view-analysis td { 
+  padding: 16px; border-bottom: 1px solid var(--border);
+}
+
+/* ── Calculator styles ─────────────────────────────── */
+.section-label { 
+  font-size: 12px; font-weight: 700; color: var(--muted); 
+  letter-spacing: 0.1em; text-transform: uppercase; 
+  margin: 48px 0 16px; display: flex; align-items: center; gap: 16px; 
+}
+.section-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+.ctrl-card { 
+  background: var(--card-bg); border: 1px solid var(--border); 
+  border-radius: 12px; padding: 20px; margin-bottom: 16px; 
+  transition: border-color 0.2s;
+}
+.ctrl-card:focus-within { border-color: var(--accent); }
+.ctrl-label { 
+  font-size: 13px; font-weight: 600; color: var(--muted); 
+  margin-bottom: 16px; display: flex; justify-content: space-between; 
+}
+.ctrl-row { display: flex; align-items: center; gap: 20px; }
+.ctrl-row input[type=range] { 
+  flex: 1; accent-color: var(--accent); cursor: pointer; 
+  height: 6px; border-radius: 3px; background: var(--border);
+}
+
+.ctrl-val-wrap { position: relative; min-width: 120px; text-align: right; }
+.ctrl-val { 
+  font-family: var(--font-mono); font-size: 15px; font-weight: 600; 
+  color: var(--fg); cursor: pointer; padding: 6px 12px; 
+  border-radius: 6px; background: #fff; border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.ctrl-val-input { 
+  display: none; width: 100%; font-family: var(--font-mono); 
+  font-size: 15px; font-weight: 600; border: 2px solid var(--accent); 
+  border-radius: 6px; padding: 5px 11px; text-align: right; outline: none; 
+}
+.ctrl-val-wrap.editing .ctrl-val { display: none; }
+.ctrl-val-wrap.editing .ctrl-val-input { display: inline-block; }
+
+.ctrl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+.pill-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.pill { 
+  font-size: 13px; font-weight: 600; padding: 10px 20px; 
+  border: 1px solid var(--border); border-radius: 8px; 
+  background: #fff; color: var(--muted); cursor: pointer; 
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pill:hover { border-color: var(--muted); color: var(--fg); }
+.pill.active { background: var(--fg); color: #fff; border-color: var(--fg); }
+
+.metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+.metric-card { 
+  border-radius: 16px; padding: 24px 20px; background: #fff; 
+  border: 1px solid var(--border); 
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.06);
+  transition: transform 0.2s;
+}
+.metric-card:hover { transform: translateY(-2px); }
+.metric-card.highlight { 
+  background: var(--accent-soft); border-color: var(--accent); 
+}
+.metric-lbl { 
+  font-size: 12px; font-weight: 700; color: var(--muted); 
+  text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.05em;
+}
+.metric-val { 
+  font-family: var(--font-mono); font-size: 22px; font-weight: 700; 
+  color: var(--fg); 
+}
+.metric-hint { font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 500; }
+
+.breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+.breakdown-card { 
+  background: #fff; border: 1px solid var(--border); 
+  border-radius: 16px; padding: 24px;
+}
+.bk-hdr { 
+  font-size: 15px; font-weight: 700; color: var(--fg); 
+  padding-bottom: 16px; border-bottom: 2px solid var(--card-bg); 
+  margin-bottom: 16px; display: flex; justify-content: space-between;
+}
+.bk-row { 
+  display: flex; justify-content: space-between; font-size: 14px; 
+  color: var(--muted); padding: 8px 0; 
+}
+.bk-row.total { 
+  font-weight: 700; color: var(--fg); font-size: 16px; 
+  padding-top: 16px; border-top: 2px solid var(--card-bg); 
+  margin-top: 8px; 
+}
+.pos { color: var(--accent); font-weight: 600; }
+.neg { color: var(--neg); font-weight: 600; }
+
+.prop-header { margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-start; }
+.prop-title { font-size: 28px; font-weight: 800; color: var(--fg); letter-spacing: -0.02em; }
+.prop-tag { 
+  background: var(--accent-soft); color: var(--accent-dark); 
+  font-size: 12px; font-weight: 700; border-radius: 6px; 
+  padding: 4px 12px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.prop-sub { font-size: 16px; color: var(--muted); margin-top: 8px; font-weight: 500; }
+
+.verdict { 
+  border-radius: 16px; padding: 24px; font-size: 15px; 
+  line-height: 1.7; margin-top: 32px;
+  display: flex; gap: 20px; align-items: center;
+}
+.verdict-icon { font-size: 32px; }
+.verdict.green { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent-dark); }
+.verdict.warn { background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; }
+
+/* ── Custom Range Styling ──────────────────────────── */
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 20px; width: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  cursor: pointer;
+  margin-top: -7px;
+}
+
+@media (max-width: 768px) {
+  .ctrl-grid, .metrics-row, .breakdown-grid { grid-template-columns: 1fr; }
+  .prop-header { flex-direction: column; }
+  .prop-tag { margin-top: 12px; align-self: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="toggle-bar">
+  <span class="address" id="bar-address">LOADING PROPERTY DATA...</span>
+  <div class="tab-group">
+    <button class="tab active" onclick="showView('analysis',this)">ANALYSIS</button>
+    <button class="tab" onclick="showView('calculator',this)">CALCULATOR</button>
+  </div>
+</div>
+
+<div id="view-analysis" class="view active">
+  <div class="container">
+    <!-- Analysis content inserted here -->
+    <div style="text-align: center; color: var(--muted); margin-top: 100px;">
+      <p>Generating comprehensive investment report...</p>
+    </div>
+  </div>
+</div>
+
+<div id="view-calculator" class="view">
+  <div class="container">
+    <div class="prop-header">
+      <div>
+        <h1 class="prop-title" id="calc-title">PROPERTY ANALYSIS</h1>
+        <p class="prop-sub" id="calc-sub"></p>
+      </div>
+      <span class="prop-tag">Asset-First Solo Strategy</span>
+    </div>
+
+    <div class="section-label">Acquisition Parameters</div>
+    <div class="ctrl-grid">
+      <div class="ctrl-card" style="grid-column: span 2;">
+        <div class="ctrl-label">
+          <span>Purchase Price</span>
+          <span style="font-size: 11px; font-weight: normal; color: var(--muted);">Adjust for negotiation scenarios</span>
+        </div>
+        <div class="ctrl-row">
+          <input type="range" id="price" oninput="update()">
+          <div class="ctrl-val-wrap" id="wrap-price">
+            <span class="ctrl-val" id="price-val" onclick="startEdit('price','¥',100000)"></span>
+            <input class="ctrl-val-input" id="price-input" type="text" onblur="commitEdit('price','¥',100000)" onkeydown="editKey(event,'price','¥',100000)">
+          </div>
+        </div>
+        <div class="pill-row" style="margin-top: 20px;">
+          <button class="pill" onclick="snapPrice('low')">Opportunistic (-7%)</button>
+          <button class="pill" onclick="snapPrice('mid')">Fair Market (-3%)</button>
+          <button class="pill" onclick="snapPrice('high')">Listing Price</button>
+        </div>
+      </div>
+      
+      <div class="ctrl-card">
+        <div class="ctrl-label">
+          <span>Down Payment</span>
+          <span id="down-amt-preview" style="font-size: 11px; font-weight: 500; color: var(--accent);">¥0</span>
+        </div>
+        <div class="ctrl-row">
+          <input type="range" id="down" min="0" max="35" step="1" oninput="update()">
+          <div class="ctrl-val-wrap" id="wrap-down">
+            <span class="ctrl-val" id="down-val" onclick="startEdit('down','%',1)"></span>
+            <input class="ctrl-val-input" id="down-input" type="text" onblur="commitEdit('down','%',1)" onkeydown="editKey(event,'down','%',1)">
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-label">Applied Interest Rate</div>
+        <div class="ctrl-row">
+          <input type="range" id="irate" min="0" max="5" step="0.01" oninput="update()">
+          <div class="ctrl-val-wrap" id="wrap-irate">
+            <span class="ctrl-val" id="irate-val" onclick="startEdit('irate','%',0.01)"></span>
+            <input class="ctrl-val-input" id="irate-input" type="text" onblur="commitEdit('irate','%',0.01)" onkeydown="editKey(event,'irate','%',0.01)">
+          </div>
+        </div>
+        <div class="pill-row" id="loan-pills" style="margin-top: 12px;">
+          <button class="pill" onclick="setLoan('v',this)">Variable</button>
+          <button class="pill" onclick="setLoan('f10',this)">10yr Fixed</button>
+          <button class="pill" onclick="setLoan('flat',this)">Flat 35</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Investment Assumptions</div>
+    <div class="ctrl-grid">
+      <div class="ctrl-card">
+        <div class="ctrl-label">Annual Appreciation</div>
+        <div class="ctrl-row">
+          <input type="range" id="growth" min="-2" max="5" step="0.1" value="1.0" oninput="update()">
+          <div class="ctrl-val-wrap" id="wrap-growth">
+            <span class="ctrl-val" id="growth-val" onclick="startEdit('growth','%',0.1)"></span>
+            <input class="ctrl-val-input" id="growth-input" type="text" onblur="commitEdit('growth','%',0.1)" onkeydown="editKey(event,'growth','%',0.1)">
+          </div>
+        </div>
+      </div>
+      <div class="ctrl-card">
+        <div class="ctrl-label">Holding Period</div>
+        <div class="ctrl-row">
+          <input type="range" id="hold" min="1" max="25" step="1" value="10" oninput="update()">
+          <div class="ctrl-val-wrap" id="wrap-hold">
+            <span class="ctrl-val" id="hold-val" onclick="startEdit('hold','Y',1)"></span>
+            <input class="ctrl-val-input" id="hold-input" type="text" onblur="commitEdit('hold','Y',1)" onkeydown="editKey(event,'hold','Y',1)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Asset Performance Metrics</div>
+    <div class="metrics-row">
+      <div class="metric-card highlight">
+        <div class="metric-lbl">Total Wealth Build</div>
+        <div class="metric-val" id="val-total-wealth">—</div>
+        <div class="metric-hint" id="total-wealth-hint">Equity + Apprec.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Proj. Resale Value</div>
+        <div class="metric-val" id="val-resale">—</div>
+        <div class="metric-hint" id="resale-hint">Future exit price</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Tsubo-tanka</div>
+        <div class="metric-val" id="val-tsubo">—</div>
+        <div class="metric-hint">Per tsubo (坪単価)</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-lbl">Wealth Gain vs Rent</div>
+        <div class="metric-val" id="val-vs-rent">—</div>
+        <div class="metric-hint" id="vs-rent-hint">Relative benefit</div>
+      </div>
+    </div>
+
+    <div class="section-label">Monthly Impact Analysis</div>
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-lbl">Total Outflow</div>
+        <div class="metric-val" id="val-cash">—</div>
+        <div class="metric-hint">Monthly P&amp;I+HOA+Tax</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Equity Paydown</div>
+        <div class="metric-val" id="val-equity">—</div>
+        <div class="metric-hint">"Hidden" savings</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Tax Refund / Mo</div>
+        <div class="metric-val" id="val-tax-refund">—</div>
+        <div class="metric-hint">住宅ローン控除</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-lbl">Net Effective Cost</div>
+        <div class="metric-val" id="val-net">—</div>
+        <div class="metric-hint">Real monthly impact</div>
+      </div>
+    </div>
+
+    <div class="section-label">Personal Affordability Stress Test</div>
+    <div class="ctrl-grid">
+      <div class="ctrl-card" style="grid-column: span 2;">
+        <div class="ctrl-label">
+          <span>Annual Pre-Tax Income (Gross)</span>
+          <span id="income-val-preview" style="font-size: 11px; font-weight: 500; color: var(--accent);">¥0</span>
+        </div>
+        <div class="ctrl-row">
+          <input type="range" id="income" min="3000000" max="25000000" step="100000" value="8000000" oninput="update()">
+          <div class="ctrl-val-wrap" id="wrap-income">
+            <span class="ctrl-val" id="income-val" onclick="startEdit('income','¥',100000)"></span>
+            <input class="ctrl-val-input" id="income-input" type="text" onblur="commitEdit('income','¥',100000)" onkeydown="editKey(event,'income','¥',100000)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-lbl">Est. Monthly Take-Home</div>
+        <div class="metric-val" id="val-take-home">—</div>
+        <div class="metric-hint">After Tax &amp; Insurance</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Lifestyle Expenses</div>
+        <div class="metric-val" id="val-lifestyle">—</div>
+        <div class="metric-hint">Researched COL Benchmarks</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Debt-to-Income (DTI)</div>
+        <div class="metric-val" id="val-dti">—</div>
+        <div class="metric-hint">Housing Outflow / Gross</div>
+      </div>
+      <div class="metric-card highlight" id="card-discretionary">
+        <div class="metric-lbl">Monthly Discretionary</div>
+        <div class="metric-val" id="val-discretionary">—</div>
+        <div class="metric-hint">"Freedom" Cash</div>
+      </div>
+    </div>
+
+    <div class="section-label">Financial Breakdown</div>
+    <div class="breakdown-grid">
+      <div class="breakdown-card">
+        <div class="bk-hdr">Ownership Expenses (Monthly)</div>
+        <div class="bk-row"><span>Mortgage P&amp;I</span><span class="neg" id="bk-pi">—</span></div>
+        <div class="bk-row"><span>Management (管理費)</span><span class="neg" id="bk-hoa-m">—</span></div>
+        <div class="bk-row"><span>Repair Fund (修繕)</span><span class="neg" id="bk-hoa-r">—</span></div>
+        <div class="bk-row"><span>Property Tax (Est.)</span><span class="neg" id="bk-taxes">—</span></div>
+        <div class="bk-row"><span>Insurance / Misc</span><span class="neg" id="bk-ins">—</span></div>
+        <div class="bk-row total"><span>Total Cash Outflow</span><span id="bk-total-out">—</span></div>
+      </div>
+      <div class="breakdown-card">
+        <div class="bk-hdr">Strategic Wealth Gain</div>
+        <div class="bk-row"><span>Market Rent (Savings)</span><span class="pos" id="bk-market-rent">—</span></div>
+        <div class="bk-row"><span>Total Outflow</span><span class="neg" id="bk-total-out-2">—</span></div>
+        <div class="bk-row"><span>Tax Credit (+)</span><span class="pos" id="bk-tax-ben">—</span></div>
+        <div class="bk-row"><span>Principal Build (+)</span><span class="pos" id="bk-equity-ben">—</span></div>
+        <div class="bk-row total"><span>Monthly Wealth Gain</span><span id="bk-wealth-gain">—</span></div>
+      </div>
+    </div>
+
+    <div class="verdict green" id="verdict">
+      <span class="verdict-icon">⚡</span>
+      <div id="verdict-text">Calculating optimal strategy...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// The agent will populate this CONFIG object
+const CONFIG = {
+  title:        "PROPERTY ADDRESS",
+  subtitle:     "X Bed · Y Bath · Z m²",
+  areaM2:       50,
+  priceMin:     30000000,
+  priceMax:     100000000,
+  priceStep:    100000,
+  priceDefault: 50000000,
+  marketRent:   150000,
+  taxesMonthly: 15000,
+  kanrihi:      10000,
+  shuzen:       10000,
+  insurance:    2500,
+  rateDefault: { v: 0.35, f10: 1.15, flat: 1.71 },
+  // 2026 COL Benchmarks (Sagamihara/Hashimoto)
+  col: {
+    food: 45000,
+    utilities: 13000,
+    transport: 11000,
+    comm: 5000
+  }
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => '¥' + Math.round(n).toLocaleString();
+
+function calcTax(annualGross) {
+  // Simplified 2026 Japan Tax Model
+  const socialInsRate = 0.147;
+  const employmentDeduction = Math.min(Math.max(annualGross * 0.1 + 650000, 650000), 1950000);
+  const basicDeduction = 580000;
+  
+  const socialIns = annualGross * socialInsRate;
+  const taxableIncome = Math.max(0, annualGross - employmentDeduction - basicDeduction - socialIns);
+  
+  // National Tax Brackets
+  let natTax = 0;
+  if (taxableIncome <= 1950000) natTax = taxableIncome * 0.05;
+  else if (taxableIncome <= 3300000) natTax = taxableIncome * 0.10 - 97500;
+  else if (taxableIncome <= 6950000) natTax = taxableIncome * 0.20 - 427500;
+  else if (taxableIncome <= 9000000) natTax = taxableIncome * 0.23 - 636000;
+  else natTax = taxableIncome * 0.33 - 1536000;
+  
+  const resTax = taxableIncome * 0.10; // Flat 10%
+  return (natTax + resTax + socialIns) / 12;
+}
+
+function update() {
+  const price    = +$('price').value;
+  const downPct  = +$('down').value;
+  const rate     = +$('irate').value;
+  const growth   = +$('growth').value / 100;
+  const holdYrs  = +$('hold').value;
+  const income   = +$('income').value;
+
+  const downAmt = price * (downPct / 100);
+  const loanAmt = price - downAmt;
+  const pi = calcPI(loanAmt, rate, 360);
+  
+  const totalOutflow = pi + CONFIG.kanrihi + CONFIG.shuzen + CONFIG.taxesMonthly + CONFIG.insurance;
+  
+  // Affordability Logic
+  const monthlyTax = calcTax(income);
+  const takeHome = (income / 12) - monthlyTax;
+  const lifestyle = CONFIG.col.food + CONFIG.col.utilities + CONFIG.col.transport + CONFIG.col.comm;
+  const dti = (totalOutflow * 12) / income;
+  const discretionary = takeHome - lifestyle - totalOutflow;
+
+  const monthlyRate = rate / 100 / 12;
+  const firstInterest = loanAmt * monthlyRate;
+  const principalPaydown = pi - firstInterest;
+
+  // Residential Tax Credit: 0.7% of loan balance, capped at ¥210,000/yr
+  const taxBenefitMonthly = Math.min((loanAmt * 0.007) / 12, 210000 / 12);
+  const netEffective = totalOutflow - principalPaydown - taxBenefitMonthly;
+
+  const resalePrice = price * Math.pow(1 + growth, holdYrs);
+  const totalAppreciation = resalePrice - price;
+  const totalPrincipal = principalPaydown * 12 * holdYrs; 
+  const totalTaxCredit = taxBenefitMonthly * 12 * Math.min(holdYrs, 13);
+  const totalWealth = totalAppreciation + totalPrincipal + totalTaxCredit;
+  
+  const wealthGainVsRent = (CONFIG.marketRent * 12 * holdYrs) - (netEffective * 12 * holdYrs) + totalAppreciation;
+
+  const tsubo = CONFIG.areaM2 / 3.305;
+  const tsuboTanka = price / tsubo;
+
+  // UI Updates
+  $('price-val').textContent  = fmt(price);
+  $('down-val').textContent   = downPct + '%';
+  $('down-amt-preview').textContent = fmt(downAmt);
+  $('irate-val').textContent  = rate.toFixed(2) + '%';
+  $('growth-val').textContent = (growth * 100).toFixed(1) + '%';
+  $('hold-val').textContent   = holdYrs + 'Y';
+  
+  $('income-val').textContent = fmt(income);
+  $('income-val-preview').textContent = fmt(income / 12) + '/mo';
+  $('val-take-home').textContent = fmt(takeHome);
+  $('val-lifestyle').textContent = fmt(lifestyle);
+  $('val-dti').textContent = (dti * 100).toFixed(1) + '%';
+  $('val-discretionary').textContent = fmt(discretionary);
+  
+  // DTI Color Coding
+  $('val-dti').style.color = dti > 0.35 ? 'var(--neg)' : (dti > 0.25 ? '#f59e0b' : 'var(--accent)');
+  // Discretionary Color Coding
+  $('card-discretionary').className = discretionary < 50000 ? 'metric-card highlight red-alert' : 'metric-card highlight';
+  if (discretionary < 0) $('val-discretionary').className = 'metric-val neg';
+  else $('val-discretionary').className = 'metric-val';
+
+  $('val-total-wealth').textContent = fmt(totalWealth);
+  $('total-wealth-hint').textContent = `Over ${holdYrs} years`;
+  $('val-resale').textContent = fmt(resalePrice);
+  $('resale-hint').textContent = `In year ${holdYrs}`;
+  $('val-tsubo').textContent = fmt(tsuboTanka);
+  $('val-vs-rent').textContent = fmt(wealthGainVsRent);
+  $('val-cash').textContent = fmt(totalOutflow);
+  $('val-equity').textContent = fmt(principalPaydown);
+  $('val-tax-refund').textContent = fmt(taxBenefitMonthly);
+  $('val-net').textContent = fmt(netEffective);
+  
+  $('bk-pi').textContent = '-' + fmt(pi);
+  $('bk-hoa-m').textContent = '-' + fmt(CONFIG.kanrihi);
+  $('bk-hoa-r').textContent = '-' + fmt(CONFIG.shuzen);
+  $('bk-taxes').textContent = '-' + fmt(CONFIG.taxesMonthly);
+  $('bk-ins').textContent = '-' + fmt(CONFIG.insurance);
+  $('bk-total-out').textContent = fmt(totalOutflow);
+  $('bk-market-rent').textContent = fmt(CONFIG.marketRent);
+  $('bk-total-out-2').textContent = '-' + fmt(totalOutflow);
+  $('bk-tax-ben').textContent = '+' + fmt(taxBenefitMonthly);
+  $('bk-equity-ben').textContent = '+' + fmt(principalPaydown);
+  
+  const wealthGainMonthly = CONFIG.marketRent - netEffective;
+  $('bk-wealth-gain').textContent = (wealthGainMonthly >= 0 ? '+' : '') + fmt(wealthGainMonthly);
+  $('bk-wealth-gain').className = wealthGainMonthly >= 0 ? 'pos total' : 'neg total';
+
+  const v = $('verdict');
+  const vt = $('verdict-text');
+  
+  if (discretionary < 0) {
+    v.className = 'verdict warn';
+    v.style.background = '#fef2f2'; v.style.borderColor = 'var(--neg)'; v.style.color = '#991b1b';
+    v.querySelector('.verdict-icon').textContent = '🚨';
+    vt.innerHTML = `<strong>Insolvent Strategy:</strong> This asset is currently unaffordable. Total monthly obligations (¥${Math.round(totalOutflow + lifestyle).toLocaleString()}) exceed your take-home pay. <strong>Action: Increase income or reduce purchase price.</strong>`;
+  } else if (dti > 0.35) {
+    v.className = 'verdict warn';
+    v.querySelector('.verdict-icon').textContent = '⚠️';
+    vt.innerHTML = `<strong>Over-Leveraged:</strong> Your DTI is high (${(dti*100).toFixed(1)}%). While the asset is strong, your lifestyle will be severely restricted. <strong>Consider a higher down payment.</strong>`;
+  } else if (wealthGainVsRent > 0) {
+    v.className = 'verdict green';
+    v.querySelector('.verdict-icon').textContent = '⚡';
+    vt.innerHTML = `<strong>Strategic Asset:</strong> This purchase projects a total wealth build of <strong>${fmt(totalWealth)}</strong> over ${holdYrs} years. Affordability is healthy (DTI: ${(dti*100).toFixed(1)}%).`;
+  } else {
+    v.className = 'verdict warn';
+    v.querySelector('.verdict-icon').textContent = '⚠️';
+    vt.innerHTML = `<strong>Investment Warning:</strong> Under these assumptions, ownership does not outperform renting. Affordability is fine, but the ROI is sub-optimal.`;
+  }
+}
+
+function snapPrice(tier) {
+  const p = $('price');
+  if (tier === 'low')  p.value = CONFIG.priceDefault * 0.93;
+  if (tier === 'mid')  p.value = CONFIG.priceDefault * 0.97;
+  if (tier === 'high') p.value = CONFIG.priceDefault;
+  update();
+}
+
+function showView(view, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function init() {
+  $('bar-address').textContent = CONFIG.title;
+  $('calc-title').textContent  = CONFIG.title;
+  $('calc-sub').textContent    = CONFIG.subtitle;
+  $('price').min = CONFIG.priceMin; $('price').max = CONFIG.priceMax;
+  $('price').step = CONFIG.priceStep; $('price').value = CONFIG.priceDefault;
+  $('down').value = 0;
+  
+  // Set initial loan pill active
+  const firstPill = document.querySelector('#loan-pills .pill');
+  if (firstPill) firstPill.classList.add('active');
+  $('irate').value = CONFIG.rateDefault.v;
+  
+  update();
+}
+
+window.onload = init;
+</script>
+</body>
+</html>

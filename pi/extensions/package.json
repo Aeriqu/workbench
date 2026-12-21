@@ -1,0 +1,9 @@
+{
+  "name": "pi-custom-extensions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test command-validator/*.test.ts message-timestamps/*.test.ts model-defaults/*.test.ts",
+    "check": "for file in command-validator/*.ts gh/*.ts message-timestamps/*.ts model-defaults/*.ts; do node --experimental-strip-types --check \"$file\" || exit 1; done"
+  }
+}

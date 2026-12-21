@@ -1,0 +1,4 @@
+# Claude Code plugins: <marketplace-source> <plugin@marketplace>
+anthropics/claude-plugins-official gopls-lsp@claude-plugins-official
+anthropics/claude-plugins-official slack@claude-plugins-official
+cursor/plugins pstack@cursor-plugins

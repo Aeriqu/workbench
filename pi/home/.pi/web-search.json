@@ -1,0 +1,10 @@
+{
+  "provider": "openai",
+  "openaiSearchModel": "gpt-5.6-luna",
+  "summaryModel": "openai/gpt-5.6-luna:max",
+  "fetch": {
+    "answerProvider": "openai",
+    "answerModel": "gpt-5.6-luna"
+  }
+}
+

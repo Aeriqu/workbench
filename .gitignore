@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+/.workbench-profile
+/company/*
+!/company/README.md
