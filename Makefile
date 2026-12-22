@@ -49,7 +49,7 @@ update:
 	@found=0; rc=0; \
 	  for d in company/*/; do \
 	    d=$${d%/}; [ -e "$$d/.git" ] || continue; \
-	    found=1; echo "update: $$d"; git -C "$$d" pull --ff-only || rc=1; \
+	    found=1; echo "update: $$d"; git -C "$$d" pull --ff-only --no-rebase || rc=1; \
 	  done; \
 	  [ "$$found" = 1 ] || echo "update: no company repos found under company/*/"; \
 	  exit $$rc
