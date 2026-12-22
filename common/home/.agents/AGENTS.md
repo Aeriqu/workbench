@@ -13,7 +13,7 @@ Eric Van (GitHub: Aeriqu).
 - Verify claims about external services/tools against current official docs or source.
 
 ## Significant work
-- In the main session, work in aeriq-mode: read `~/.agents/skills/aeriq-mode/SKILL.md` at the start of each task and follow it. Subagents follow their brief instead.
+- In the main session, work in aeriq-mode: read `~/.agents/skills/aeriq-mode/SKILL.md` at the start of each task and follow it. Subagents follow their brief instead, except on massive projects: a subagent you own that owns its own worktree may work in aeriq-mode and spawn its own subagents; its brief's scope and safety rules still bind it and pass down to theirs.
 - Features and fixes go through pstack's Feature and Bug-fix playbooks, per aeriq-mode. Other non-trivial changes, and features and fixes where pstack is unavailable, use the `multi-agent-tdd-loop` skill (reload it each time; its protocol changes).
 - If agent/tooling infrastructure fails (timeouts, lost workers, malformed reports), distinguish it from repository failure, preserve the worktree, bound retries, and never claim an audit or gate passed when the reviewer never inspected.
 - UI, animation, and presentation work: resolve UX/design questions first, and validate in a real browser at a desktop viewport (narrow only when I ask) — DOM/static tests are insufficient.
@@ -36,7 +36,7 @@ Eric Van (GitHub: Aeriqu).
 - Put temporary verification and scratch scripts in a `.work/` folder inside the workspace rather than `/tmp`; exclude it via `.git/info/exclude` by default (when not already gitignored) instead of editing tracked `.gitignore`, and leave it in place so the user can inspect or rerun checks.
 
 ## Communication
-- When running something can settle a fork, prototype it in `.work/`, decide from the result, and report the decision with its evidence. Ask product, preference, and visual calls with AskUserQuestion, all at once; never silently choose those. This includes decisions at the end of a report, analysis, or viability check: ask them right away, not as a prose list or a "say go and I'll ask".
+- When running something can settle a fork, prototype it in `.work/`, decide from the result, and report the decision with its evidence. Ask product, preference, and visual calls with AskUserQuestion, batching as many as are ready into each call so I can answer them while I'm paying attention; never silently choose those. This includes decisions at the end of a report, analysis, or viability check: ask them right away, not as a prose list or a "say go and I'll ask".
 - PR titles and descriptions: use the `pr-draft` skill. Draft them locally and give me the text; never update a PR description on GitHub directly (e.g. `gh pr edit`).
 - Test instructions name the admin account, representative seed data, setup commands, credentials, and validation steps.
 - Mermaid diagrams: use top-to-bottom (`flowchart TD`).
