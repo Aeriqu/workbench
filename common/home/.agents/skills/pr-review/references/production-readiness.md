@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Check that changed or audited flows running in production (services, workers, scheduled jobs, operator CLIs, migrations) can be operated: failures are diagnosable, lifecycle state is explicit, outbound work is bounded, and changes roll out and back safely. Tooling, tests, docs, and one-off scripts are out of scope (convention checks live in [Conventions](conventions.md)).
+Check that changed or audited flows running in production (services, workers, scheduled jobs, operator CLIs, migrations) can be operated. Tooling, tests, docs, and one-off scripts are out of scope (convention checks live in [Conventions](conventions.md)).
 
 Judge against the repository's existing mechanisms (logger, metrics, feature flags, config loader, migration tool); never propose a new dependency or framework. Each gap names its location, the operational failure it causes, the existing mechanism that closes it, and the check protecting it. "Add more logging" or "consider a metric" without a named failure is not a gap.
 
@@ -46,5 +46,5 @@ Judge against the repository's existing mechanisms (logger, metrics, feature fla
 
 ## Using the results
 
-- **pr-review:** Report gaps under "Production-readiness gaps", non-blocking, independently verified, and marked as introduced or pre-existing. When a probe shows a gap causes a defect (e.g., request hangs with no timeout), report it as a confirmed finding instead.
-- **multi-agent-tdd-loop:** Build applicable items test-first; AUDIT checks them here; STATE_CHECK loops on unresolved gaps introduced or carried in new code (pre-existing touched-line gaps go to the final handoff). Assert logs/metrics in tests only when an alert or operator depends on them.
+- **pr-review:** When a probe shows a gap causes a defect (e.g., request hangs with no timeout), report it as a confirmed finding, not a gap.
+- **multi-agent-tdd-loop:** Assert logs/metrics in tests only when an alert or operator depends on them.

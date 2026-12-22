@@ -1,7 +1,5 @@
 # CI runs, container builds, and dependency bots
 
-Apply when citing CI runs as evidence, or when the change edits CI workflows, Dockerfiles/base images, or dependency-bot configs.
-
 ## CI runs and status checks
 
 - **Latest run and staleness:** Check the latest run of each workflow for the exact head commit; rollups often show cancelled/superseded runs beside a newer pass. Bot-edited plan/report comments keep their creation timestamp, so match their last-updated time or workflow commit SHA to head.
