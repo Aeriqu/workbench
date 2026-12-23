@@ -22,7 +22,7 @@ pstack skills use Cursor names. In Gemini / Antigravity, read this file once per
 | `poteto-agent` | Never spawn (forbidden by `aeriq-mode` and stripped at install time). |
 | `readonly: true` | `TypeName: "research"` for pure read-only lookups whose entire handoff is the returned message (`how`, `why`, quick scouts). Use `TypeName: "self"` (with an explicit "do not edit repo files; write only to `<artifact or .work/ path>`" instruction) whenever a read-only role must write an artifact or run probes in `.work/` (`interrogate` adversaries, `pr-review` verifiers, audits). |
 | `readonly: false` | `TypeName: "self"` |
-| `environment: "cloud"` | `Workspace: "branch"` in personal repos; in work repos, follow `aeriq-mode`'s Lockdown row and use the main checkout with candidates under `.work/`. |
+| `environment: "cloud"` | `Workspace: "branch"`. |
 | `environment: "local"` | `Workspace: "inherit"` (default). |
 | `cloud_base_branch: <b>` | Tell the worker to check out `<b>` first. |
 | `run_in_background: true` | Omit. `invoke_subagent` runs in the background by default and notifies on completion. |

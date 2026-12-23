@@ -23,5 +23,8 @@
     }
   },
   "advisorModel": "opus",
+  "worktree": {
+    "baseRef": "head"
+  },
   "theme": "auto"
 }

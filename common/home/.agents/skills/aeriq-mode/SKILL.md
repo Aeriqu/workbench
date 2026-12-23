@@ -51,8 +51,9 @@ Before asking about a "which approach" fork, classify it. If running something c
 | "How does X work" | pstack `how` |
 | "Why is X like this", or before deleting code that looks dead | pstack `why` |
 | A new function boundary whose shape is disputed | pstack `architect`, with its checkpoint |
-| Several valid implementation shapes | pstack `arena`, with candidates under `.work/` |
+| Several valid implementation shapes | pstack `arena`, with each candidate in its own worktree |
 | Many independent read-only checks | pstack `swarm` |
+| Large work in Claude Code: two or more units that can each be verified alone and each need their own run of a route above | `large-work.md` next to this file. An orchestrator runs the units, and each unit goes through its matching route. |
 | A large migration that no route fits | pstack `figure-it-out` for the framing. Each unit goes through its matching route. |
 | A long or multi-phase run | pstack `show-me-your-work`, with the trail at `.work/decisions.tsv`, never committed |
 | Resuming another agent's work | pstack `poteto-mode/playbooks/session-pickup.md` |
@@ -73,6 +74,7 @@ These apply to the pstack playbooks and to `multi-agent-tdd-loop`.
 - The "control skill" is the surface a user touches: the local dev environment, the real UI in a headless browser per the `macos` skill, or the real CLI. Cursor's `/loop` is the `loop` skill.
 - Verify on that surface. A run on the wrong surface, or an inconclusive one, is not a pass. In `multi-agent-tdd-loop`, VALIDATE runs this check too.
 - Feature's `interrogate` step is the review in Review below.
+- One writer per checkout, in every repo. Writers that run in parallel each get their own worktree. That covers agents competing on one change, where one version wins (`arena`), and agents dividing the work, where every unit is merged (`large-work.md`). In Claude Code, a new worktree starts from the remote default branch unless `worktree.baseRef` is `"head"`, and it never has uncommitted changes. If the writers need those changes, use folders under `.work/` instead.
 - Before removing or simplifying anything, find out why it exists. Before introducing a pattern, look for precedent in sibling code.
 - Close out without being asked. Check for regressions, sibling callers with the same issue, and patterns the change introduced. Confirm that every feedback item and user story is covered, with nothing beyond them, and that the PR draft is still true.
 - Give each fix round to a fresh subagent, briefed with the original brief, every later directive, and the prior report. Continue an existing agent only when the work needs state that lives in it, such as its uncommitted changes or a running process. This holds inside `multi-agent-tdd-loop`, too.
@@ -106,7 +108,6 @@ Each row overrides pstack until the user deletes that row. Relaxing a row toward
 | Run Opening a PR at the end of a playbook | Stop at `pr-draft`. PR text goes up only when the user says so. | All repos |
 | Post review verdicts and resolve threads | Never post. Draft comments locally: minimal, with proof. | All repos |
 | `reflect`: file Backlog items without waiting, and copy skills to `.cursor/skills/` | List Backlog items only. Skill edits go to the workbench repo after approval (self-learning skills follow their own subagent-audit gate). | All repos |
-| Commit liberally and land the failing repro before the fix (Feature, Bug fix, `architect`, `correct`, `figure-it-out`, `show-me-your-work`) | No staging and no commits without the user's word. Keep the failing and passing repro output in `.work/`. | Work repos |
-| A worktree for each candidate or worker (`arena`, `swarm`, `figure-it-out`) | Use the main checkout, with one writer. Candidates are files under `.work/`. Orca owns worktrees. | Work repos |
+| Commit liberally and land the failing repro before the fix (Feature, Bug fix, `architect`, `correct`, `figure-it-out`, `show-me-your-work`) | No staging and no commits without the user's word, except an orchestrated run's own (`large-work.md`). Keep the failing and passing repro output in `.work/`. | Work repos |
 
 pstack's `/tmp` scratch paths become `.work/` in every repo. That rule is not part of the lockdown.

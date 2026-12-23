@@ -13,7 +13,7 @@ Eric Van (GitHub: Aeriqu).
 - Verify claims about external services/tools against current official docs or source.
 
 ## Significant work
-- In the main session, work in aeriq-mode: read `~/.agents/skills/aeriq-mode/SKILL.md` at the start of each task and follow it. Subagents follow their brief instead, except on massive projects: a subagent you own that owns its own worktree may work in aeriq-mode and spawn its own subagents; its brief's scope and safety rules still bind it and pass down to theirs.
+- In the main session, work in aeriq-mode: read `~/.agents/skills/aeriq-mode/SKILL.md` at the start of each task and follow it. Subagents follow their brief instead, except on large work run through an orchestrator (aeriq-mode's `large-work.md`): a worker that owns its own worktree may work in aeriq-mode and spawn its own subagents; its brief's scope and safety rules still bind it and pass down to theirs.
 - Features and fixes go through pstack's Feature and Bug-fix playbooks, per aeriq-mode. Other non-trivial changes, and features and fixes where pstack is unavailable, use the `multi-agent-tdd-loop` skill (reload it each time; its protocol changes).
 - If agent/tooling infrastructure fails (timeouts, lost workers, malformed reports), distinguish it from repository failure, preserve the worktree, bound retries, and never claim an audit or gate passed when the reviewer never inspected.
 - UI, animation, and presentation work: resolve UX/design questions first, and validate in a real browser at a desktop viewport (narrow only when I ask) — DOM/static tests are insufficient.
@@ -26,6 +26,7 @@ Eric Van (GitHub: Aeriqu).
 
 ## Git and safety
 - Ask explicit permission before any git command that changes state, including staging; read-only git commands (`status`, `diff`, `log`, `show`, `blame`, …) are okay without asking. Keep work uncommitted; never commit or push unless asked. Report when no state-changing git commands were run.
+  - Exception: an orchestrated run (aeriq-mode's `large-work.md`) may create worktrees and branches for its agents, commit on those branches, merge them into the branch the main agent has checked out, and remove them once the work is done. Pushes and any other commit still need permission.
   - Exception: for new projects, initialize git and commit after each completed multi-agent review loop iteration.
 - Use Conventional Commits for commit messages (`feat:`, `fix:`, `chore:`, …) and matching branch names (`feat/…`, `fix/…`). No `Co-Authored-By: Claude` trailers or "Generated with Claude Code" lines in commits or PR descriptions.
 - When reviewing staged changes, preserve the index and unrelated unstaged work; never stage without authorization.
