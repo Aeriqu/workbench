@@ -42,6 +42,7 @@ Paths are relative to this skill folder. Read only the references whose trigger 
 
 - Inspect every changed file (tests, deps, config, migrations, generated inputs, deploy files); verify generated outputs through their source.
 - Trace changed functions through callers, callees, sibling callers, persistence, background work, and failure/recovery paths; do not stop at added lines.
+- Walk the changed flow as its user or caller would, including consumers in other repos: deep links, retries, expired sessions. Also note pre-existing problems that a small tweak to the PR's own lines would fix.
 - Map risks and coverage with the testing and security references, reconstruct implicit state machines, and check redundancy left by the change.
 
 ### 3. Execute targeted and adversarial checks
@@ -56,8 +57,9 @@ Paths are relative to this skill folder. Read only the references whose trigger 
 
 - Try to falsify each candidate with the [falsification checks](references/testing.md#evidence-must-survive-falsification).
 - Attribute each item against base as introduced/worsened or pre-existing, or state that attribution is unresolved; keep related pre-existing defects separate without expanding into a whole-repo audit.
-- Separate confirmed defects from concrete, material unverified risks; omit speculative or low-weight concerns, and never disguise unproven claims as verification gaps.
-- Rate each item for report sections 5–9 by its worst realistic outcome if it ships unaddressed and that outcome's likelihood on the real path; true is not enough to raise it. Measure the worst case against base: an item that changes nothing for anyone gets no rating and is not worth raising. Rate test, convention, and docs gaps by the outcome they let through:
+- **Small tweaks** are pre-existing problems in the changed flow that a few lines in the PR's new or rewritten code would fix without adding a dependency or undoing its purpose. Judge and rate them by what users or callers hit today. Skip cosmetic ones; none block.
+- Separate confirmed defects from concrete, material unverified risks; omit speculative or low-weight concerns.
+- Rate each item for report sections 5–9 by its worst realistic outcome if it ships unaddressed and that outcome's likelihood on the real path; true is not enough to raise it. Except for small tweaks, measure the worst case against base: an item that changes nothing for anyone gets no rating and is not worth raising. Rate test, convention, and docs gaps by the outcome they let through:
   - **Worst case:** *severe* (outage, data loss or corruption, security, tenant, or compliance breach, or damage needing data repair), *moderate* (degraded service, wrong results users see, avoidable cost, or a failed deploy or job needing cleanup), or *minor* (cosmetic, flaky CI, self-correcting, or a safe stop with a clear error).
   - **Likelihood:** *likely* (normal path or routine operation), *possible* (a specific but plausible trigger, including any attacker who can reach it), or *rare* (an unlikely trigger or combination). Unverified risks include the chance they are real.
   - Raise likely or possible severe items and likely moderate ones as blocking, and rare severe, possible moderate, and likely minor ones as non-blocking. Everything else is not worth raising.
@@ -66,10 +68,12 @@ Paths are relative to this skill folder. Read only the references whose trigger 
 
 Invoking this skill authorizes bounded delegation, subject to harness policy. Send every candidate finding, proven optimization, production-readiness or convention gap, and "no issue" conclusion to a fresh-context agent for independent verification with the exact reviewed state, focused questions, safety limits, and evidence standard. Ask verifiers to challenge whether each candidate is a defect at all (oracle, conventions, documented intent), not just reproduction, and whether its proposed fix resolves it without breaking sibling callers.
 
+- **Intent audit:** Give one fresh agent the raw stated intent (PR text, linked issues, commits, author replies, or the user's request) and every candidate with its fix. Withdraw candidates that only object to a stated, not inferred, choice. Replace and reverify fixes that would undo the PR's purpose.
+- Intent never excuses a real security, data-loss, outage, or correctness defect. Keep it, noting when a stated choice causes it.
 - Verifiers may read the repo and create isolated probes under a unique `.work/` subdirectory; they may not edit repo/skill files, install tools, publish, or expand execution authority.
 - The lead owns the final report and independently checks delegated evidence. Report only what survives verification.
-- When launched by an orchestrator that runs verification itself (e.g. `multi-agent-tdd-loop` `FINAL`), write candidates and no-issue conclusions to your artifact, return their index, and finish the report when resumed.
-- If delegation is unavailable, run explicit correctness, security, testing, and self-challenge passes yourself and disclose the missing independent verification under verification gaps.
+- When launched by an orchestrator that runs verification itself (e.g. `multi-agent-tdd-loop` `FINAL`), write candidates and no-issue conclusions to your artifact, return their index, ask the parent for an intent audit against the original request, and finish the report when resumed.
+- If delegation is unavailable, run explicit correctness, security, testing, intent, and self-challenge passes yourself and disclose the missing independent verification under verification gaps.
 
 ### 6. Close the evidence loop
 
@@ -86,10 +90,11 @@ Use this order; omit empty sections, never material verification gaps. Give ever
 
 1. **What the change solves.** Two to four plain sentences in your own words: the problem/need, how the change addresses it, and where intent came from (or state it is inferred from the diff).
 2. **Verification status.** Use a prominent heading for missing or stale checks (**VERIFICATION INCOMPLETE** / **VERIFICATION STALE**), naming each missing check, reason, and unblock condition.
-3. **Worth raising.** Items from sections 5–9 that step 4's rating raises, highest risk first, each with worst case, likelihood, blocking or not, and a minimal draft comment with its proof (or, for an unverified risk, what settles it) and fix; pre-existing ones go to a separate issue. Then **Not worth raising**: every other item, one line each with worst case and likelihood. If nothing is raised, say so.
+3. **Worth raising.** Items from sections 5–9 that step 4's rating raises, highest risk first, each with worst case, likelihood, blocking or not, and a minimal draft comment with its proof (or, for an unverified risk, what settles it) and fix; pre-existing ones go to a separate issue, except small tweaks. Then **Not worth raising**: every other item, one line each with worst case and likelihood. If nothing is raised, say so.
+   - Small-tweak comments say base has it too and it isn't a blocker, then give the impact, the tweak, and why the rest still works.
 4. **Reviewed scope/state.** Base, head or dirty-state fingerprint, diff scope, and environment.
 5. **Confirmed PR findings** (ranked by step 4's rating). Rating, file/line, trigger, expected/actual, concrete impact, evidence (trace, CI/PR ref, and/or probe path + exact command + observed result), and control/baseline evidence.
-6. **Related confirmed issues.** Directly relevant pre-existing defects or unresolved attribution, same evidence standard.
+6. **Related confirmed issues.** Directly relevant pre-existing defects (label small tweaks) or unresolved attribution, same evidence standard.
 7. **Unverified risks.** Concrete, material unconfirmed concerns: what is unverified, why it matters, and what settles it.
 8. **Proven optimizations.** Location, change, Lean file + `#print axioms`, model divergences, differential test, and benchmark (omit if any is missing).
 9. **Production-readiness gaps.** Location, operational failure, existing repo mechanism, and evidence; for `convention` gaps: location, convention + evidence, and misreading risk.
