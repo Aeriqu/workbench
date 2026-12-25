@@ -70,9 +70,9 @@ Before accepting any finding (from a probe, source trace, CI, or PR discussion),
 
 - **Oracle:** Which requirement, invariant, repo rule, or API contract sets the expected result? Clarify ambiguity rather than inventing a contract.
 - **Target:** Does the check run the actual reviewed state and real failure path? If a test harness replaces auth or validation with a pass-through double, re-run one case through production wiring before claiming rejection ordering or status codes.
-- **Mechanism:** Did the defect cause the failure (not an import/setup error, missing service, bad credential, or malformed fixture)?
+- **Mechanism:** Did the defect cause the failure (not an import/setup error, missing service, bad credential, or malformed fixture)? For byte-level claims, compare raw hex as sent and received; `trim()`, decoding, logs, and debuggers can strip, replace, or hide whitespace-like, control, or invalid bytes.
 - **Mitigation:** Does an upstream validator, permission boundary, caller invariant, transaction, or error handler prevent the issue?
-- **Sensitivity:** Does the check pass for valid cases and fail for violating ones? Use negative controls/baselines; a probe that only logs behavior proves nothing until asserted or inspected.
+- **Sensitivity:** Does the check pass for valid cases and fail for violating ones? Use positive and negative controls in the same run, so a broken detector (e.g., a success marker never set) cannot pass silently; a probe that only logs behavior proves nothing until asserted or inspected.
 - **Attribution:** Compare with base when asserting a regression; never fabricate fail-head/pass-base for new features. When base or siblings behave identically, check merged PRs, ADRs, and comments before calling it a pre-existing bug: uniform documented sibling behavior is a convention (shared response/request schemas often describe responses rather than enforced validation).
 - **Repeatability:** Declare prerequisites. For concurrency/random probes, report seeds, repetitions, and observed frequency.
 
